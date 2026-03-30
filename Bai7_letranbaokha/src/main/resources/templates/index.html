@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout}">
+<head>
+    <title>Trang chủ</title>
+    <style>
+        /* Hiệu ứng nổi lên khi di chuột vào thẻ */
+        .hover-card { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .hover-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.15) !important; }
+    </style>
+</head>
+<body>
+<div layout:fragment="content">
+
+    <div class="bg-primary text-white text-center py-5 mb-5 rounded shadow">
+        <h1 class="display-4 fw-bold">CHÀO MỪNG ĐẾN VỚI HỆ THỐNG</h1>
+        <p class="lead mb-0">Nền tảng mua sắm thời trang và học tập trực tuyến hàng đầu</p>
+    </div>
+
+    <div class="container pb-5">
+
+        <div sec:authorize="hasAuthority('ADMIN')" class="mb-5 p-4 bg-light rounded border border-danger border-opacity-25">
+            <h3 class="border-bottom border-danger pb-2 mb-4 text-danger fw-bold">
+                <i class="bi bi-shield-lock"></i> Khu vực Quản Trị (Admin Dashboard)
+            </h3>
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card hover-card border-danger h-100 shadow-sm">
+                        <div class="card-body text-center py-4">
+                            <i class="bi bi-box-seam text-danger" style="font-size: 3rem;"></i>
+                            <h4 class="card-title mt-3 fw-bold">Quản lý Sản phẩm</h4>
+                            <p class="card-text text-muted">Thêm, sửa, xóa và kiểm soát kho hàng thời trang.</p>
+                            <a th:href="@{/products}" class="btn btn-outline-danger px-4 rounded-pill fw-bold">Vào trang quản lý</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card hover-card border-danger h-100 shadow-sm">
+                        <div class="card-body text-center py-4">
+                            <i class="bi bi-book text-danger" style="font-size: 3rem;"></i>
+                            <h4 class="card-title mt-3 fw-bold">Quản lý Khóa học</h4>
+                            <p class="card-text text-muted">Quản lý danh mục, bài giảng và thông tin học viên.</p>
+                            <a th:href="@{/courses}" class="btn btn-outline-danger px-4 rounded-pill fw-bold">Vào trang quản lý</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <h3 class="border-bottom border-primary pb-2 mb-4 text-primary fw-bold">
+                <i class="bi bi-compass"></i> Khám phá dịch vụ
+            </h3>
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card hover-card border-primary h-100 shadow">
+                        <div class="card-body text-center py-5">
+                            <i class="bi bi-shop text-primary" style="font-size: 4rem;"></i>
+                            <h3 class="card-title mt-3 fw-bold">Cửa hàng Thời trang</h3>
+                            <p class="card-text text-muted fs-5">Khám phá các bộ sưu tập mới nhất và mua sắm thả ga.</p>
+                            <a th:href="@{/products/store}" class="btn btn-primary btn-lg px-5 rounded-pill mt-2 fw-bold">
+                                <i class="bi bi-cart3"></i> Đi chợ ngay
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card hover-card border-success h-100 shadow">
+                        <div class="card-body text-center py-5">
+                            <i class="bi bi-mortarboard text-success" style="font-size: 4rem;"></i>
+                            <h3 class="card-title mt-3 fw-bold">Hệ thống Học tập</h3>
+                            <p class="card-text text-muted fs-5">Nâng cao kiến thức và kỹ năng với các khóa học chất lượng.</p>
+                            <a th:href="@{/courses}" class="btn btn-success btn-lg px-5 rounded-pill mt-2 fw-bold">
+                                <i class="bi bi-play-circle"></i> Học ngay
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+</body>
+</html>

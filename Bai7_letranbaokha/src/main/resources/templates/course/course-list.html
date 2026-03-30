@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Danh sách học phần</title>
+</head>
+<body>
+
+<div layout:fragment="content" class="container">
+    <div th:if="${message}" class="alert alert-success alert-dismissible fade show shadow-sm mt-3" role="alert">
+        <strong th:text="${message}"></strong>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-4 mt-4">
+        <h2 class="fw-bold text-dark">DANH SÁCH HỌC PHẦN</h2>
+        <a sec:authorize="hasAuthority('ADMIN')" th:href="@{/admin/courses/add}" class="btn btn-primary shadow-sm">
+            <i class="bi bi-plus-lg"></i> Thêm môn học mới
+        </a>
+    </div>
+
+    <div class="row">
+        <div th:if="${#lists.isEmpty(courses)}" class="col-12 text-center">
+            <p class="text-muted">Hiện chưa có học phần nào được mở.</p>
+        </div>
+
+        <div class="col-md-4 mb-4" th:each="course : ${courses}">
+            <div class="card h-100 shadow-sm course-card">
+                <img th:src="${course.image}" class="card-img-top" alt="Course Image"
+                     onerror="this.src='https://via.placeholder.com/300x180?text=No+Image'">
+                <div class="card-body">
+                    <h5 class="card-title text-primary fw-bold" th:text="${course.name}"></h5>
+                    <p class="mb-1 text-muted">GV: <span th:text="${course.lecturer}"></span></p>
+                    <span class="badge bg-secondary text-white" th:text="${course.credits} + ' tín chỉ'"></span>
+                </div>
+
+                <div class="card-footer bg-white border-0 pb-3">
+                    <div class="d-grid gap-2">
+                        <div sec:authorize="hasAuthority('STUDENT')">
+                            <button th:if="${enrolledCourseIds != null and enrolledCourseIds.contains(course.id)}"
+                                    class="btn btn-secondary w-100 fw-bold" disabled>
+                                ✓ Đã đăng ký
+                            </button>
+                            <form th:unless="${enrolledCourseIds != null and enrolledCourseIds.contains(course.id)}"
+                                  th:action="@{/enroll/{id}(id=${course.id})}" method="post">
+                                <button type="submit" class="btn btn-success w-100 fw-bold text-white">Đăng ký học</button>
+                            </form>
+                        </div>
+
+                        <div sec:authorize="hasAuthority('ADMIN')" class="d-flex gap-2">
+                            <a th:href="@{/admin/courses/edit/{id}(id=${course.id})}"
+                               class="btn btn-warning btn-sm flex-fill rounded-pill fw-bold">Sửa</a>
+                            <a th:href="@{/admin/courses/delete/{id}(id=${course.id})}"
+                               class="btn btn-danger btn-sm flex-fill rounded-pill fw-bold"
+                               onclick="return confirm('Bạn chắc chắn muốn xóa môn này chứ?')">Xóa</a>
+                        </div>
+
+                        <a sec:authorize="isAnonymous()" th:href="@{/login}" class="btn btn-outline-primary fw-bold">Đăng nhập để đăng ký</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

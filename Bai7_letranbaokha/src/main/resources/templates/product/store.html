@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Cửa hàng thời trang</title>
+    <style>
+        .product-card { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .product-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.15) !important; }
+        .product-img { height: 250px; object-fit: cover; }
+    </style>
+</head>
+<body>
+<div layout:fragment="content" class="container mt-4">
+
+    <div class="d-flex justify-content-end mb-2">
+        <a th:href="@{/cart}" class="btn btn-outline-danger rounded-pill fw-bold shadow-sm px-4 py-2">
+            <i class="bi bi-cart3 fs-5 me-1"></i> Xem giỏ hàng
+        </a>
+    </div>
+
+    <div class="text-center mb-5">
+        <h1 class="text-primary fw-bold text-uppercase">Khám Phá Sản Phẩm</h1>
+        <p class="text-muted">Lựa chọn những phong cách thời trang mới nhất dành cho bạn</p>
+    </div>
+
+    <div class="card shadow-sm mb-5 border-0 bg-light">
+        <div class="card-body">
+            <form th:action="@{/products/store}" method="get" class="row g-3 justify-content-center">
+                <div class="col-md-4">
+                    <input type="text" name="keyword" th:value="${keyword}" class="form-control rounded-pill" placeholder="Tìm kiếm tên sản phẩm...">
+                </div>
+                <div class="col-md-3">
+                    <select name="categoryId" class="form-select rounded-pill">
+                        <option value="">-- Tất cả danh mục --</option>
+                        <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}" th:selected="${cat.id == categoryId}"></option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select name="sortDir" class="form-select rounded-pill">
+                        <option value="asc" th:selected="${sortDir == 'asc'}">Giá: Thấp đến Cao</option>
+                        <option value="desc" th:selected="${sortDir == 'desc'}">Giá: Cao đến Thấp</option>
+                    </select>
+                    <input type="hidden" name="sortField" value="price">
+                </div>
+                <div class="col-md-2 d-grid">
+                    <button type="submit" class="btn btn-dark rounded-pill"><i class="bi bi-funnel"></i> Lọc</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+        <div class="col" th:each="product : ${products}">
+            <div class="card h-100 shadow-sm border-0 product-card">
+                <img th:src="@{${#strings.isEmpty(product.image) ? '/images/no-image.png' : product.image}}"
+                     class="card-img-top product-img" alt="Product Image">
+
+                <div class="card-body text-center">
+                    <span class="badge bg-secondary mb-2" th:text="${product.category != null ? product.category.name : 'Khác'}"></span>
+                    <h5 class="card-title text-truncate fw-bold" th:text="${product.name}" th:title="${product.name}"></h5>
+                    <p class="card-text text-danger fw-bold fs-5 mb-0">
+                        <span th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')}"></span> đ
+                    </p>
+                </div>
+
+                <div class="card-footer bg-white border-0 text-center pb-3">
+                    <form th:action="@{/cart/add/{id}(id=${product.id})}" method="post">
+                        <button type="submit" class="btn btn-primary w-100 rounded-pill fw-bold">
+                            <i class="bi bi-cart-plus"></i> Thêm vào giỏ
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${totalPages == 0}" class="text-center my-5">
+        <img src="https://cdn-icons-png.flaticon.com/512/2748/2748614.png" alt="No items" width="100" class="mb-3 opacity-50">
+        <h4 class="text-muted">Không tìm thấy sản phẩm nào!</h4>
+    </div>
+
+    <nav aria-label="Page navigation" th:if="${totalPages > 0}" class="mt-5">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
+                <a class="page-link" th:href="@{/products/store(page=${currentPage - 1}, keyword=${keyword}, categoryId=${categoryId}, sortField=${sortField}, sortDir=${sortDir})}">Trang trước</a>
+            </li>
+            <li class="page-item" th:each="i : ${#numbers.sequence(1, totalPages)}" th:classappend="${currentPage == i} ? 'active'">
+                <a class="page-link" th:href="@{/products/store(page=${i}, keyword=${keyword}, categoryId=${categoryId}, sortField=${sortField}, sortDir=${sortDir})}" th:text="${i}"></a>
+            </li>
+            <li class="page-item" th:classappend="${currentPage == totalPages} ? 'disabled'">
+                <a class="page-link" th:href="@{/products/store(page=${currentPage + 1}, keyword=${keyword}, categoryId=${categoryId}, sortField=${sortField}, sortDir=${sortDir})}">Trang sau</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+</body>
+</html>

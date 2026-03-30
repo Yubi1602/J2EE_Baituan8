@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<body>
+<div layout:fragment="content" class="container text-center mt-5">
+    <div class="card shadow border-0 p-5">
+        <i class="bi bi-exclamation-triangle-fill text-danger" style="font-size: 5rem;"></i>
+        <h2 class="text-danger fw-bold mt-3">Ối! Có lỗi rồi bạn ơi.</h2>
+        <p class="lead" th:text="${errorMessage}"></p>
+        <div class="mt-4">
+            <a href="/" class="btn btn-primary px-4">Quay lại Trang chủ</a>
+            <button onclick="history.back()" class="btn btn-outline-secondary px-4">Quay lại trang trước</button>
+        </div>
+    </div>
+</div>
+</body>
+</html>

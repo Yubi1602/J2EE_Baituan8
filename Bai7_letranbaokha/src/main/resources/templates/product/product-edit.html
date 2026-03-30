@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Chỉnh sửa sản phẩm</title>
+</head>
+<body>
+<div layout:fragment="content" class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-primary text-white py-3">
+                    <h4 class="mb-0"><i class="bi bi-pencil-square"></i> Cập nhật sản phẩm</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form th:action="@{/products/edit/{id}(id=${product.id})}" th:object="${product}" method="post" enctype="multipart/form-data">
+
+                        <input type="hidden" th:field="*{id}" />
+
+                        <div class="mb-3">
+                            <label for="name" class="form-label fw-bold">Tên sản phẩm</label>
+                            <input type="text" th:field="*{name}" class="form-control" id="name"
+                                   th:classappend="${#fields.hasErrors('name')} ? 'is-invalid' : ''"
+                                   placeholder="Nhập tên sản phẩm">
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="price" class="form-label fw-bold">Giá (VNĐ)</label>
+                            <div class="input-group">
+                                <span class="input-group-text">₫</span>
+                                <input type="number" th:field="*{price}" class="form-control" id="price"
+                                       th:classappend="${#fields.hasErrors('price')} ? 'is-invalid' : ''">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="imageFile" class="form-label fw-bold">Hình ảnh sản phẩm</label>
+
+                            <div class="mb-2">
+                                <img th:src="@{${#strings.isEmpty(product.image) ? '/images/no-image.png' : product.image}}"
+                                     alt="Current Image"
+                                     class="img-thumbnail"
+                                     style="max-height: 150px; object-fit: cover;">
+                            </div>
+
+                            <input type="file" name="imageFile" class="form-control" id="imageFile" accept="image/png, image/jpeg, image/webp">
+                            <div class="form-text text-muted">Chọn ảnh mới từ máy tính nếu muốn thay đổi. Nếu để trống, ảnh cũ sẽ được giữ nguyên.</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="category" class="form-label fw-bold">Danh mục</label>
+                            <select th:field="*{category.id}" class="form-select" id="category">
+                                <option value="">-- Chọn danh mục --</option>
+                                <option th:each="cat : ${categories}"
+                                        th:value="${cat.id}"
+                                        th:text="${cat.name}"></option>
+                            </select>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary fw-bold py-2">
+                                <i class="bi bi-save"></i> Lưu thay đổi
+                            </button>
+                            <a href="/products" class="btn btn-outline-secondary py-2">
+                                <i class="bi bi-x-circle"></i> Hủy bỏ
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

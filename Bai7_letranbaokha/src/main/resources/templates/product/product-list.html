@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Danh sách sản phẩm</title>
+</head>
+<body>
+<div layout:fragment="content" class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="text-primary">Quản lý sản phẩm</h1>
+        <a th:href="@{/products/add}" class="btn btn-success fw-bold">
+            <i class="bi bi-plus-circle"></i> Thêm sản phẩm mới
+        </a>
+    </div>
+
+    <div class="card shadow mb-4">
+        <div class="card-body">
+            <form th:action="@{/products}" method="get" class="row g-3 align-items-center">
+                <div class="col-md-3">
+                    <input type="text" name="keyword" th:value="${keyword}" class="form-control" placeholder="Nhập tên sản phẩm cần tìm...">
+                </div>
+
+                <div class="col-md-3">
+                    <select name="categoryId" class="form-select">
+                        <option value="">-- Tất cả danh mục --</option>
+                        <option th:each="cat : ${categories}"
+                                th:value="${cat.id}"
+                                th:text="${cat.name}"
+                                th:selected="${cat.id == categoryId}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <select name="sortDir" class="form-select">
+                        <option value="asc" th:selected="${sortDir == 'asc'}">Sắp xếp: Giá tăng dần</option>
+                        <option value="desc" th:selected="${sortDir == 'desc'}">Sắp xếp: Giá giảm dần</option>
+                    </select>
+                    <input type="hidden" name="sortField" value="price">
+                </div>
+
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Lọc kết quả</button>
+                    <a th:href="@{/products}" class="btn btn-secondary"><i class="bi bi-arrow-counterclockwise"></i> Hủy</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-body">
+            <table class="table table-striped table-hover align-middle">
+                <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Hình ảnh</th>
+                    <th>Tên sản phẩm</th>
+                    <th>Giá (VNĐ)</th>
+                    <th>Danh mục</th>
+                    <th class="text-center">Hành động</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="product : ${products}">
+                    <td th:text="${product.id}" class="fw-bold text-muted"></td>
+                    <td>
+                        <img th:src="@{${#strings.isEmpty(product.image) ? '/images/no-image.png' : product.image}}"
+                             class="img-thumbnail"
+                             style="width: 80px; height: 80px; object-fit: cover;"
+                             alt="Product Image">
+                    </td>
+                    <td th:text="${product.name}" class="fw-bold"></td>
+                    <td th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')}"></td>
+                    <td th:text="${product.category != null ? product.category.name : 'Chưa phân loại'}"></td>
+                    <td class="text-center">
+                        <div class="d-flex gap-2 justify-content-center">
+                            <a th:href="@{/products/edit/{id}(id=${product.id})}"
+                               class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-pencil-square"></i> Sửa
+                            </a>
+                            <a th:href="@{/products/delete/{id}(id=${product.id})}"
+                               class="btn btn-outline-danger btn-sm"
+                               onclick="return confirm('Bạn có chắc muốn xóa sản phẩm này?')">
+                                <i class="bi bi-trash"></i> Xóa
+                            </a>
+                            <form th:action="@{/cart/add/{id}(id=${product.id})}" method="post">
+                                <button type="submit" class="btn btn-warning btn-sm">
+                                    <i class="bi bi-cart-plus"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+
+            <nav aria-label="Page navigation" th:if="${totalPages > 0}" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item" th:classappend="${currentPage == 1} ? 'disabled'">
+                        <a class="page-link" th:href="@{/products(page=${currentPage - 1}, keyword=${keyword}, categoryId=${categoryId}, sortField=${sortField}, sortDir=${sortDir})}">Trang trước</a>
+                    </li>
+
+                    <li class="page-item" th:each="i : ${#numbers.sequence(1, totalPages)}"
+                        th:classappend="${currentPage == i} ? 'active'">
+                        <a class="page-link" th:href="@{/products(page=${i}, keyword=${keyword}, categoryId=${categoryId}, sortField=${sortField}, sortDir=${sortDir})}" th:text="${i}"></a>
+                    </li>
+
+                    <li class="page-item" th:classappend="${currentPage == totalPages} ? 'disabled'">
+                        <a class="page-link" th:href="@{/products(page=${currentPage + 1}, keyword=${keyword}, categoryId=${categoryId}, sortField=${sortField}, sortDir=${sortDir})}">Trang sau</a>
+                    </li>
+                </ul>
+            </nav>
+            <div th:if="${totalPages == 0}" class="alert alert-warning text-center mt-3">
+                Không tìm thấy sản phẩm nào phù hợp với điều kiện tìm kiếm.
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
